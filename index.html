@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161a12">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OPS Carnet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/saira-stencil-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Plan de design
+   Couleurs : nuit OD #161a12, treillis #20261a, toile #343d2a, craie #e7e3d3, coyote #b8a179, balise #f2a91f, laser #e0503f, sauge #93b062
+   Type : Saira Stencil One pour les noms de mission, grades et chiffres clés ; Saira Condensed pour l'interface
+   Mise en page : une colonne au pouce, onglets en bas, panneaux à coins coupés, grille de carte en fond
+   Moment fort : l'insigne de grade et le tampon « Mission accomplie » */
+@font-face{font-family:"Saira Stencil One";src:url(fonts/saira-stencil-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Saira Condensed";src:url(fonts/saira-condensed-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Saira Condensed";src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Saira Condensed";src:url(fonts/saira-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --nuit:#161a12;--treillis:#20261a;--treillis2:#273020;--toile:#343d2a;--craie:#e7e3d3;--mut:#a3a68f;
+  --coyote:#b8a179;--balise:#f2a91f;--laser:#e0503f;--sauge:#93b062;
+  --display:"Saira Stencil One","Saira Condensed",system-ui,sans-serif;
+  --ui:"Saira Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --cut:12px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--nuit);color:var(--craie);font:500 17px/1.45 var(--ui);font-variant-numeric:tabular-nums;
+  background-image:linear-gradient(rgba(184,161,121,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(184,161,121,.045) 1px,transparent 1px);
+  background-size:28px 28px;background-attachment:fixed;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--balise);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:400}
+p{margin:0}
+.mut{color:var(--mut)}
+.small{font-size:15px}
+.cut{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+
+/* bandeau de grade */
+.rank{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:6px 0 14px}
+.rank svg{width:56px;height:56px;display:block}
+.rank .nm{font:400 24px/1 var(--display);color:var(--coyote);letter-spacing:.02em}
+.rank .cs{font-size:15px;color:var(--mut)}
+.xpbar{height:8px;background:var(--toile);margin-top:8px;position:relative}
+.xpbar i{position:absolute;inset:0 auto 0 0;background:var(--balise);display:block}
+.xpline{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:4px}
+
+/* mission du jour */
+.hero{background:var(--treillis);padding:18px 18px 16px;position:relative;--cut:18px}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(-45deg,var(--coyote) 0 10px,transparent 10px 20px);opacity:.55}
+.hero .when{font-size:16px;color:var(--coyote);margin-top:4px}
+.hero .big{font:400 clamp(48px,15vw,68px)/.95 var(--display);color:var(--craie);margin-top:10px;letter-spacing:.01em;text-transform:uppercase}
+.hero .what{margin-top:8px;color:var(--craie)}
+.hero .done{color:var(--sauge)}
+.go{display:block;width:100%;min-height:58px;border:0;background:var(--balise);color:#17160f;font:400 22px/1 var(--display);letter-spacing:.03em;margin-top:16px;--cut:10px}
+.go:disabled{background:var(--toile);color:var(--mut);cursor:default}
+.go.ghost{background:transparent;color:var(--craie);box-shadow:inset 0 0 0 2px var(--toile)}
+
+/* semaine */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.day{border:0;background:var(--treillis);min-height:68px;padding:6px 2px;display:grid;place-items:center;gap:2px;color:var(--mut);font-size:13px}
+.day b{font:400 17px/1 var(--display);color:var(--craie)}
+.day.ok{background:var(--sauge);color:#17160f}
+.day.ok b{color:#17160f}
+.day.now{box-shadow:inset 0 0 0 2px var(--balise)}
+.day.rest{background:transparent;box-shadow:inset 0 0 0 1px var(--toile)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{min-height:52px;border:0;background:var(--treillis);padding:8px 12px;font-weight:600;font-size:17px;text-align:center;--cut:8px}
+.note{margin-top:14px;padding:12px 14px;background:var(--treillis);border-left:4px solid var(--balise);font-size:15px}
+.note.alert{border-left-color:var(--laser)}
+h2{font:400 26px/1.1 var(--display);margin:26px 0 10px;color:var(--coyote)}
+
+/* quêtes */
+.q{background:var(--treillis);padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;--cut:8px}
+.q .t{font-weight:600}
+.q .xp{font:400 18px/1 var(--display);color:var(--balise);white-space:nowrap}
+.q .d{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.q .bar{grid-column:1/-1;height:6px;background:var(--toile);margin-top:6px;position:relative}
+.q .bar i{position:absolute;inset:0 auto 0 0;background:var(--coyote)}
+.q.won .bar i{background:var(--sauge)}
+.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.medal{background:var(--treillis);padding:12px;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;--cut:8px}
+.medal svg{width:40px;height:40px}
+.medal .t{font-weight:600;line-height:1.2}
+.medal .d{font-size:13px;color:var(--mut);line-height:1.3;grid-column:1/-1}
+.medal.off{opacity:.45}
+
+/* dossier */
+.rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--toile)}
+.rec b{font:400 20px/1 var(--display);color:var(--craie);white-space:nowrap}
+.log{background:var(--treillis);padding:10px 12px;margin-bottom:8px;--cut:8px}
+.log .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.log .k{font:400 18px/1 var(--display);color:var(--coyote)}
+.log .d{font-size:14px;color:var(--mut);margin-top:4px}
+.del{background:none;border:0;color:var(--mut);min-height:44px;padding:0 6px;font-weight:600}
+.del.sure{color:var(--laser)}
+
+/* onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#12150e;border-top:1px solid var(--toile);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{background:none;border:0;color:var(--mut);min-height:62px;font-weight:600;font-size:16px;position:relative}
+.tabs button[aria-current=true]{color:var(--craie)}
+.tabs button[aria-current=true]::before{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;background:var(--balise)}
+
+/* feuille de séance */
+.sheet{position:fixed;inset:0;background:var(--nuit);z-index:10;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;background-image:inherit;background-size:28px 28px}
+.sheet.on{display:block}
+.sheet .wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.back{background:none;border:0;color:var(--craie);min-height:48px;padding:0;font-weight:600;font-size:17px}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.shead h1{font:400 44px/1 var(--display);text-transform:uppercase}
+.tag{font-size:14px;font-weight:600;padding:4px 8px;background:var(--toile);color:var(--craie);white-space:nowrap}
+.tag.dl{background:var(--coyote);color:#17160f}
+details.orders{margin:12px 0 4px;background:var(--treillis);padding:0 14px}
+details.orders summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--coyote);cursor:pointer}
+details.orders p{font-size:15px;margin:0 0 10px}
+.ex{background:var(--treillis);padding:12px 12px 12px 14px;margin-top:8px;--cut:10px;position:relative}
+.ex.on{background:var(--treillis2);box-shadow:inset 4px 0 0 var(--sauge)}
+.ex .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ex .h b{font-weight:700;font-size:18px;line-height:1.2}
+.ex .tg{font:400 18px/1 var(--display);color:var(--coyote);white-space:nowrap}
+.ex .hint{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.ex .hint strong{color:var(--balise);font-weight:700}
+.steps{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end}
+.stp{display:grid;gap:3px}
+.stp label{font-size:13px;color:var(--mut)}
+.stp .ctl{display:grid;grid-template-columns:48px 1fr 48px;height:52px;background:#12150e}
+.stp .ctl button{border:0;background:var(--toile);font:600 24px/1 var(--ui);color:var(--craie)}
+.stp .ctl input::placeholder{color:var(--mut);text-align:center;opacity:1}
+.stp .ctl output,.stp .ctl input{display:grid;place-items:center;font:400 22px/1 var(--display);text-align:center;background:none;border:0;width:100%}
+.ok{width:56px;height:52px;border:0;background:var(--toile);display:grid;place-items:center}
+.ok svg{width:26px;height:26px;stroke:var(--mut)}
+.ex.on .ok{background:var(--sauge)}
+.ex.on .ok svg{stroke:#17160f}
+.fail{margin-top:8px;background:none;border:0;padding:6px 0;color:var(--mut);font-size:14px;font-weight:600;min-height:40px}
+.fail[aria-pressed=true]{color:var(--laser)}
+.lbl{font-size:15px;color:var(--mut);margin:18px 0 6px}
+.rpe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rpe button,.chips button{min-height:50px;border:0;background:var(--treillis);font:400 22px/1 var(--display);color:var(--craie)}
+.rpe button[aria-pressed=true]{background:var(--craie);color:#17160f}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 16px/1.1 var(--ui);padding:10px 12px;min-height:46px}
+.chips button[aria-pressed=true]{background:var(--coyote);color:#17160f}
+.chips.pain button[aria-pressed=true]{background:var(--laser);color:#fff}
+.field{display:grid;gap:4px;margin-top:10px}
+.field span{font-size:14px;color:var(--mut)}
+.field input,.field textarea{background:var(--treillis);border:0;border-bottom:2px solid var(--toile);padding:10px 12px;min-height:50px;font-size:17px;color:var(--craie);width:100%}
+.field textarea{min-height:70px;resize:vertical}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(18,21,14,.96) 22%);z-index:11}
+.dock .go{max-width:520px;margin:0 auto}
+.err{color:var(--laser);font-size:15px;margin-top:8px}
+
+/* récompense */
+.reward{position:fixed;inset:0;z-index:20;background:rgba(10,12,8,.97);display:none;place-items:center;padding:24px}
+.reward.on{display:grid}
+.reward .in{width:100%;max-width:420px;text-align:center}
+.stamp{display:inline-block;font:400 40px/1 var(--display);color:var(--balise);border:4px solid var(--balise);padding:10px 16px;transform:rotate(-6deg);text-transform:uppercase}
+.reward.on .stamp{animation:stamp .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{from{transform:rotate(-6deg) scale(2.2);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.reward .xpn{font:400 54px/1 var(--display);color:var(--craie);margin-top:22px}
+.reward ul{list-style:none;padding:0;margin:14px 0 0;text-align:left}
+.reward li{padding:8px 0;border-bottom:1px solid var(--toile);display:flex;justify-content:space-between;gap:10px}
+.reward li b{color:var(--balise);font-weight:700;white-space:nowrap}
+.reward .up{margin-top:18px;display:grid;justify-items:center;gap:6px}
+.reward .up svg{width:84px;height:84px}
+.reward .up span{font:400 26px/1 var(--display);color:var(--coyote)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--craie);color:#17160f;padding:10px 16px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.reward.on .stamp{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="view" aria-live="polite"></main>
+<nav class="tabs" aria-label="Onglets">
+  <button data-tab="mission" aria-current="true">Mission</button>
+  <button data-tab="quetes" aria-current="false">Quêtes</button>
+  <button data-tab="dossier" aria-current="false">Dossier</button>
+  <button data-tab="reglages" aria-current="false">Réglages</button>
+</nav>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Séance"><div class="wrap" id="sheetIn"></div><div class="dock" id="dock"></div></section>
+<section class="reward" id="reward" role="dialog" aria-modal="true" aria-label="Récompense"><div class="in" id="rewardIn"></div></section>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script src="app.js"></script>
+</body>
+</html>
